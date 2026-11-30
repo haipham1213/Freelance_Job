@@ -200,7 +200,7 @@ class JobFormPage extends Component {
             </div>
           </section>
           <section className="emp-form-sec">
-            <div><h2>Ca làm trong tuần</h2><p className="muted small">Chọn các buổi cần người. Sinh viên lọc việc theo lịch học sẽ thấy tin khi còn ít nhất một buổi rảnh. Bỏ trống nếu giờ làm linh hoạt hoặc làm online.</p></div>
+            <div><h2>Ca làm trong tuần</h2><p className="muted small">Chọn các buổi cần người. Sinh viên lọc việc theo lịch học chỉ thấy tin khi các buổi không trùng giờ học rơi vào ít nhất 3 ngày (tin làm ít hơn 3 ngày thì phải rảnh đủ các ngày đó). Bỏ trống nếu giờ làm linh hoạt hoặc làm online.</p></div>
             {/* ShiftGrid không phải control gốc nên Field tự bọc thành role="group" có tên */}
             <Field label="Buổi làm" error={errors.shifts}>
               <ShiftGrid tone="work" value={form.shifts} onChange={(v) => this.setState({ form: { ...form, shifts: v }, dirty: true })} label="Ca làm trong tuần" />

@@ -3,7 +3,7 @@ import Job from '../../models/Job.js';
 import Application from '../../models/Application.js';
 import AppError from '../../utils/AppError.js';
 import { notify } from '../../utils/notify.js';
-import { DAY } from '../../utils/http.js';
+import { DAY, vnDay } from '../../utils/http.js';
 
 // BR-15, BR-16: số tin đang mở tối đa và số ngày hiển thị mỗi tin theo gói (frontend đọc qua meta của GET /plans)
 export const TIERS = { free: { quota: 3, days: 14 }, premium: { quota: 20, days: 30 } };
@@ -51,6 +51,15 @@ export const completeIfDone = async (jobId, session) => {
     { session },
   );
   return r.modifiedCount > 0;
+};
+
+// BR-29: ngày làm đầu tiên (YYYY-MM-DD giờ VN) = ngày đầu tiên kể từ startDate có ca làm của tin; tin linh hoạt là chính startDate.
+// Chỉ xác nhận kết quả sau ngày này, tránh bấm Hoàn thành khi sinh viên chưa đi làm ca nào. Frontend có bản sao trong utils/format.js
+export const firstWorkDay = ({ startDate, shifts }) => {
+  const start = new Date(vnDay(startDate)); // 00:00 UTC của ngày VN
+  const weekday = (start.getUTCDay() + 6) % 7; // 0 = T2 như ô ca làm
+  const gap = shifts?.length ? Math.min(...shifts.map((s) => (Math.floor(s / 3) - weekday + 7) % 7)) : 0;
+  return vnDay(+start + gap * DAY);
 };
 
 // BR-28: đóng/ẩn Job → đơn PENDING thành REJECTED, đơn ACCEPTED giữ nguyên

@@ -88,7 +88,7 @@ router.get('/admin/users', async (req, res) => {
 // tin OPEN của Employer → CLOSED, đơn PENDING → REJECTED (BR-28)
 const lockUser = async (u, why, adminId, session) => {
   u.status = 'LOCKED';
-  u.lockReason = why;
+  u.lockReason = why.slice(0, 500); // V3 ghép tiền tố vào ghi chú ≤ 500 ký tự, cắt để không vượt maxlength của User
   if (u.employer?.premiumUntil) u.set('employer.premiumUntil', null);
   await u.save({ session });
   await Token.updateMany({ userId: u._id, type: 'REFRESH', revokedAt: null }, { revokedAt: new Date() }, { session });

@@ -180,6 +180,9 @@ test('luồng chính và các business rule quan trọng', async () => {
 
   // BR-29/30: kết quả công việc → Job COMPLETED khi hết đơn ACCEPTED
   assert.equal((await api('PATCH', `/applications/${a2._id}/result`, { result: 'NOT_COMPLETED' }, 'emp')).status, 400);
+  // Chưa qua ngày làm đầu tiên (tin bắt đầu hôm nay) → chưa xác nhận được; lùi ngày bắt đầu 7 ngày để coi như đã đi làm
+  assert.equal((await api('PATCH', `/applications/${a1._id}/result`, { result: 'COMPLETED' }, 'emp')).body.error.code, 'JOB_NOT_STARTED');
+  await Job.updateOne({ _id: job._id }, { startDate: new Date(Date.now() - 7 * 86400_000) });
   await api('PATCH', `/applications/${a1._id}/result`, { result: 'COMPLETED' }, 'emp');
   await api('PATCH', `/applications/${a2._id}/result`, { result: 'NOT_COMPLETED', reason: 'Không đến' }, 'emp');
   assert.equal((await Job.findById(job._id)).status, 'COMPLETED');

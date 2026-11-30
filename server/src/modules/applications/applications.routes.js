@@ -14,7 +14,7 @@ import { authenticate, authorize, requireVerified } from '../../middlewares/auth
 import { notify } from '../../utils/notify.js';
 import { recomputeRating } from '../../utils/rating.js';
 import { inBackground, sendFirstMessageEmail } from '../../config/mailer.js';
-import { isVisible, findOwnJob, publicCompany, completeIfDone } from '../jobs/jobs.service.js';
+import { isVisible, findOwnJob, publicCompany, completeIfDone, firstWorkDay } from '../jobs/jobs.service.js';
 
 const router = Router();
 const FINISHED = ['COMPLETED', 'NOT_COMPLETED'];
@@ -181,7 +181,8 @@ router.patch('/applications/:id/result', authenticate, authorize('EMPLOYER'),
   async (req, res) => {
     const app0 = await loadForEmployer(req.params.id, req.user);
     const job = await Job.findById(app0.jobId);
-    if (vnDay(job.startDate) > vnDay()) throw new AppError(409, 'JOB_NOT_STARTED', 'Chưa tới ngày bắt đầu công việc');
+    const first = firstWorkDay(job);
+    if (first >= vnDay()) throw new AppError(409, 'JOB_NOT_STARTED', `Chỉ xác nhận được kết quả sau ngày làm đầu tiên (${first.split('-').reverse().join('/')})`);
     const { result, reason } = req.body;
     const app = await transition(
       { _id: app0._id, status: 'ACCEPTED' },

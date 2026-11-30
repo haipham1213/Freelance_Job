@@ -9,6 +9,7 @@ import Job from '../src/models/Job.js';
 import Payment from '../src/models/Payment.js';
 import Category from '../src/models/Category.js';
 import Application from '../src/models/Application.js';
+import { firstWorkDay } from '../src/modules/jobs/jobs.service.js';
 
 process.env.NODE_ENV = 'test';
 process.env.JWT_ACCESS_SECRET ||= 'test-secret';
@@ -53,6 +54,15 @@ after(async () => {
   await mongoose.disconnect();
 });
 
+// BR-29: ngày làm đầu tiên theo ca (30/11/2026 là thứ Hai)
+test('ngày làm đầu tiên theo ca làm', () => {
+  const mon = new Date('2026-11-30T00:00:00Z');
+  assert.equal(firstWorkDay({ startDate: mon }), '2026-11-30'); // linh hoạt
+  assert.equal(firstWorkDay({ startDate: mon, shifts: [2, 5] }), '2026-11-30'); // tối T2, T3
+  assert.equal(firstWorkDay({ startDate: mon, shifts: [15, 18] }), '2026-12-05'); // chỉ T7, CN
+  assert.equal(firstWorkDay({ startDate: new Date('2026-12-02T00:00:00Z'), shifts: [0] }), '2026-12-07'); // bắt đầu T4, ca sáng T2 → T2 tuần sau
+});
+
 test('business rule sau rà soát', async (t) => {
   const cat = await Category.create({ name: 'Phục vụ', slug: 'phuc-vu' });
   const emp = await register('emp', 'EMPLOYER');
@@ -70,7 +80,7 @@ test('business rule sau rà soát', async (t) => {
     const job = await newJob();
     const a = await apply(job, 'sv1');
     await api('PATCH', `/applications/${a._id}/accept`, {}, 'emp');
-    await Job.updateOne({ _id: job._id }, { expiresAt: new Date(Date.now() - 1000) });
+    await Job.updateOne({ _id: job._id }, { expiresAt: new Date(Date.now() - 1000), startDate: new Date(Date.now() - 7 * 86400_000) });
     await api('PATCH', `/applications/${a._id}/result`, { result: 'COMPLETED' }, 'emp');
     assert.equal((await Job.findById(job._id)).status, 'COMPLETED');
   });

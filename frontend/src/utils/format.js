@@ -22,6 +22,13 @@ export const dateTime = (d) => { const x = d && validDate(d); return x ? x.toLoc
 export const toInputDate = (d) => { const x = d && validDate(d); return x ? x.toLocaleDateString('sv-SE') : ''; };
 // Ngày lịch theo giờ Việt Nam (YYYY-MM-DD), khớp vnDay ở server (AS-17) — không phụ thuộc múi giờ máy người dùng
 export const vnDay = (d = new Date()) => new Date(+new Date(d) + 7 * 3600_000).toISOString().slice(0, 10);
+// BR-29, bản sao firstWorkDay ở server (jobs.service.js): ngày đầu tiên kể từ ngày bắt đầu có ca làm; tin linh hoạt là ngày bắt đầu
+export const firstWorkDay = ({ startDate, shifts }) => {
+  const start = new Date(vnDay(startDate));
+  const weekday = (start.getUTCDay() + 6) % 7;
+  const gap = shifts?.length ? Math.min(...shifts.map((s) => (Math.floor(s / 3) - weekday + 7) % 7)) : 0;
+  return vnDay(+start + gap * 86400_000);
+};
 
 const RTF = new Intl.RelativeTimeFormat('vi', { numeric: 'auto' });
 export const timeAgo = (d) => {

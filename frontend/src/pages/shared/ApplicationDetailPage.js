@@ -5,7 +5,7 @@ import { api } from '../../api';
 import { AuthContext } from '../../context/AuthContext';
 import { Spinner, AppBadge, Stars, Avatar, CompanyLogo, Modal, ConfirmModal, Field, Alert, ReasonModal, BackLink, ErrorState } from '../../components/ui';
 import ErrorPage from '../public/ErrorPage';
-import { date, dateTime, APP_STATUS, salary, vnDay } from '../../utils/format';
+import { date, dateTime, APP_STATUS, salary, vnDay, firstWorkDay } from '../../utils/format';
 import withRouter from '../../utils/withRouter';
 
 // SCR-S06 / SCR-E07: chấm 1–5 sao, nhận xét ≤ 500 ký tự
@@ -254,11 +254,12 @@ class ApplicationDetailPage extends Component {
         </div>
       );
     if (app.status === 'ACCEPTED') {
-      // So theo ngày giờ VN như server (BR-29): startDate lưu 00:00 UTC = 7h sáng VN, so thời điểm sẽ khóa nút từ 0h–7h ngày bắt đầu
-      const started = vnDay(job.startDate) <= vnDay();
+      // BR-29 như server: chỉ xác nhận sau ngày làm đầu tiên (so theo ngày VN)
+      const first = firstWorkDay(job);
+      const started = first < vnDay();
       return (
         <div className="stack">
-          <p className="muted small">Xác nhận kết quả sau khi công việc bắt đầu ({date(job.startDate)}).</p>
+          <p className="muted small">Xác nhận kết quả sau ngày làm đầu tiên ({date(first)}).</p>
           <div className="row">
             <button className="btn" disabled={!started || this.state.busy} onClick={() => this.act(() => api.patch(`/applications/${id}/result`, { result: 'COMPLETED' }), 'Đã xác nhận hoàn thành')}><Check size={18} aria-hidden="true" /> Hoàn thành</button>
             <button className="btn btn-ghost" disabled={!started || this.state.busy} onClick={() => this.setState({ modal: 'notCompleted' })}>Không hoàn thành</button>
@@ -375,7 +376,7 @@ class ApplicationDetailPage extends Component {
         {modal === 'withdraw' && (
           <ConfirmModal title="Rút đơn ứng tuyển?" confirm="Rút đơn" danger onClose={() => this.setState({ modal: null })}
             onConfirm={() => this.run(() => api.patch(`/applications/${app._id}/withdraw`), 'Đã rút đơn')}>
-            <p>Nhà tuyển dụng sẽ không còn xem đơn này nữa và bạn không thể hoàn tác. Muốn quay lại, bạn phải ứng tuyển lại từ đầu (nếu tin còn tuyển).</p>
+            <p>Nhà tuyển dụng sẽ không còn xem đơn này nữa và bạn không thể hoàn tác. Đã rút đơn thì không ứng tuyển lại vào tin này được.</p>
           </ConfirmModal>
         )}
         {modal === 'reject' && (

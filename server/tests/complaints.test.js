@@ -50,6 +50,7 @@ test('khiếu nại đánh giá và ghi nhận báo cáo sai', async () => {
   }, 'emp')).body.data.job;
   const appId = (await api('POST', `/jobs/${job._id}/applications`, {}, 'sv')).body.data.application._id;
   await api('PATCH', `/applications/${appId}/accept`, {}, 'emp');
+  await mongoose.connection.db.collection('jobs').updateOne({ _id: new mongoose.Types.ObjectId(job._id) }, { $set: { startDate: new Date(Date.now() - 7 * 86400_000) } });
   await api('PATCH', `/applications/${appId}/result`, { result: 'COMPLETED' }, 'emp');
   const review = (await api('POST', `/applications/${appId}/reviews`, { rating: 1, comment: 'Lười biếng' }, 'emp')).body.data.review;
   assert.equal((await User.findById(sv._id)).ratingCount, 1);
