@@ -1,25 +1,8 @@
 /* Cùng scope với index.css để thứ tự khai báo quyết định khi trùng độ ưu tiên (hero nằm ngoài, xem hero.css) */
 @scope (:root) to (.rv-hero) {
 
-/* Public pages: chi tiết việc, trang công ty, đăng nhập/đăng ký, thông báo, lỗi, điều khoản, chi tiết đơn.
+/* Public pages: chi tiết việc, đăng nhập/đăng ký, thông báo, lỗi, điều khoản, chi tiết đơn.
    Đầu trang thẳng trên nền trang, nội dung dày trên thẻ trắng (xem index.css), vạch mảnh ngăn các hàng */
-
-/* Trang công ty: đầu trang, hàng số liệu chia vạch dọc, giới thiệu dạng nhãn | nội dung */
-.pub-co-head { display: flex; gap: 32px; align-items: center; padding: 24px 0 48px; }
-.pub-co-main { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
-.pub-co-meta { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: var(--fs-label); color: var(--body); }
-.pub-logo-lg { width: 120px; height: 120px; flex-shrink: 0; border-radius: 24px; background: var(--white); overflow: hidden; display: grid; place-items: center; font-size: 44px; font-weight: 500; color: var(--obsidian); }
-.pub-logo-lg img { width: 100%; height: 100%; object-fit: cover; }
-.pub-co-stats { margin: 0; padding: 48px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.pub-co-stats dd { margin-left: 0; margin-right: 0; }
-.pub-co-stat-label { display: inline-block; font-size: var(--fs-label); font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--stone-border); }
-.pub-co-date { font-size: 44px; line-height: 1.2; }
-.pub-row { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 32px; padding: 48px 0; border-bottom: 1px solid var(--line); }
-.pub-row-label { font-size: var(--fs-label); font-weight: 500; line-height: 1.8; letter-spacing: .1em; text-transform: uppercase; }
-.pub-row-text { margin: 0; max-width: 68ch; font-size: 18px; line-height: 1.6; color: var(--body); }
-.pub-sec-block { margin-top: 96px; }
-.pub-sec-block .pub-grid { margin-top: 40px; }
-.pub-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 
 /* Đăng nhập / đăng ký: chia đôi, trái là lời giới thiệu, phải là thẻ form .panel trắng */
 .pub-auth { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 80px; align-items: start; padding-top: 72px; }
@@ -100,7 +83,6 @@
 .pub-app-side { position: sticky; top: 96px; padding: 32px; border-radius: 32px; }
 
 @media (max-width: 960px) {
-  .pub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pub-app-side { position: static; order: -1; }
   .pub-legal { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .pub-legal-toc { display: none; }
@@ -114,19 +96,9 @@
   .pub-auth-title { font-size: 26px; }
 }
 @media (max-width: 640px) {
-  .pub-grid { grid-template-columns: minmax(0, 1fr); }
   .stu-app-hero.pub-app-head { flex-direction: column; align-items: flex-start; padding-bottom: 28px; }
   .pub-app { margin-top: 28px; }
   .pub-app-card, .pub-app-side { padding: 24px 20px; border-radius: 20px; }
-  .pub-co-head { flex-direction: column; align-items: flex-start; gap: 20px; padding: 8px 0 32px; }
-  .pub-logo-lg { width: 72px; height: 72px; border-radius: 16px; font-size: 28px; }
-  .pub-co-stats { padding: 0 0 24px; border-top: 0; }
-  .pub-co-stats > :last-child { grid-column: 1 / -1; }
-  .pub-co-date { font-size: 28px; line-height: 1.3; }
-  .pub-row { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 32px 0; }
-  .pub-row-text { font-size: 16px; }
-  .pub-sec-block { margin-top: 64px; }
-  .pub-sec-block .pub-grid { margin-top: 24px; }
   .pub-notif { flex-wrap: wrap; gap: 6px 16px; padding: 18px 4px; }
   .pub-notif-icon { width: 40px; height: 40px; }
   .pub-notif-body { flex-basis: calc(100% - 56px); }
@@ -294,19 +266,8 @@
 
 }
 
-/* Rà soát UI/UX 13/11: ErrorPage focus vào h1, trang nhà tuyển dụng, liên kết ngoài */
+/* Rà soát UI/UX 13/11: ErrorPage focus vào h1 */
 .pub-error-code:focus { outline: none; }
-.pub-co-site { max-width: 100%; }
-.pub-co-site span { overflow-wrap: anywhere; }
-.pub-open-all { margin-top: 24px; }
-.pub-open-grid { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 20px; }
-.pub-open-grid > li { display: grid; min-width: 0; }
-.pub-empty-card { margin-top: 24px; }
-.pub-muted-gap { margin-top: 16px; }
-.pub-voice-cap { flex-wrap: nowrap; }
-.pub-review-err { margin-top: 16px; }
-@media (max-width: 640px) { .pub-open-grid { margin-top: 24px; } }
-.pub-logo-lg .avatar { width: 100%; height: 100%; border-radius: 0; font-size: inherit; }
 
 /* Rà soát UI/UX 13/11: thông báo là <ul><li>, nội dung trong button dùng span */
 ul.pub-notifs { list-style: none; margin: 0; padding: 0; }
@@ -314,7 +275,7 @@ ul.pub-notifs { list-style: none; margin: 0; padding: 0; }
 .pub-notif.static { cursor: default; }
 .pub-notif.static:hover { background: none; }
 .jv-title, .jv-company-name, .jd-text, .jv-bullets li, .jv-pills li, .jv-dl dd, .jc-title, .jc-company,
-.pub-co-main h1, .pub-co-meta, .pub-row-text, .pub-notif-title, .pub-notif-msg, .jd-cv a, .jd-copy-url, .jv-pair p { overflow-wrap: anywhere; }
+.pub-notif-title, .pub-notif-msg, .jd-cv a, .jd-copy-url, .jv-pair p { overflow-wrap: anywhere; }
 
 /* Navbar: dropdown chuông / tài khoản, mục menu mobile */
 

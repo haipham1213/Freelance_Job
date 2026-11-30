@@ -132,10 +132,16 @@ export class Field extends Component {
   }
 }
 
-export const Pagination = ({ meta, onPage }) => {
+export const Pagination = ({ meta, onPage, scrollTarget }) => {
   if (!meta || meta.total <= meta.limit) return null;
   const pages = Math.ceil(meta.total / meta.limit);
-  const go = (n) => { onPage(n); window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+  const go = (n) => {
+    onPage(n);
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    const target = scrollTarget && document.getElementById(scrollTarget);
+    if (target) target.scrollIntoView({ behavior });
+    else window.scrollTo({ top: 0, behavior });
+  };
   const nums = [...new Set([1, meta.page - 1, meta.page, meta.page + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
   return (
     <nav className="pagination" aria-label="Phân trang">
